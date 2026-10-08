@@ -45,12 +45,14 @@
         android:id="@+id/nextButton"
         android:layout_width="131dp"
         android:layout_height="50dp"
-        android:layout_margin="24dp"
-        android:layout_marginEnd="84dp"
-        android:layout_marginBottom="48dp"
+        android:layout_marginEnd="37dp"
+        android:layout_marginBottom="89dp"
         android:backgroundTint="#3D1E4B"
+        android:fontFamily="@font/montserrat_semibold"
         android:text="Далее"
         android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        app:cornerRadius="30px"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
