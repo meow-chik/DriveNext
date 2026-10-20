@@ -85,8 +85,16 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun finishOnboarding() {
         getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-            .edit().putBoolean("onboarding_done", true).apply()
-        startActivity(Intent(this, MainActivity::class.java))
+            .edit()
+            .putBoolean("onboarding_done", true)
+            .apply()
+
+        val intent = Intent(
+            this,
+            AuthChoiceActivity::class.java
+        )
+
+        startActivity(intent)
         finish()
     }
 }

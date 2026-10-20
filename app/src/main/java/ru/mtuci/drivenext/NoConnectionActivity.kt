@@ -19,7 +19,7 @@ class NoConnectionActivity : AppCompatActivity() {
                 val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
                 val onboardingDone = prefs.getBoolean("onboarding_done", false)
                 val next = if (!onboardingDone) OnboardingActivity::class.java
-                else MainActivity::class.java
+                else AuthChoiceActivity::class.java
                 startActivity(Intent(this, next))
                 finish()
             }
@@ -30,6 +30,10 @@ class NoConnectionActivity : AppCompatActivity() {
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val network = cm.activeNetwork ?: return false
         val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return caps.hasCapability(
+            NetworkCapabilities.NET_CAPABILITY_INTERNET
+        ) && caps.hasCapability(
+            NetworkCapabilities.NET_CAPABILITY_VALIDATED
+        )
     }
 }
