@@ -5,13 +5,20 @@ import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
+
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+
+import ru.mtuci.drivenext.data.repository.AuthRepository
 
 class SplashActivity : AppCompatActivity() {
+
+    private val authRepository = AuthRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -23,21 +30,45 @@ class SplashActivity : AppCompatActivity() {
             delay(2000)
 
             val destination = when {
-                !isNetworkAvailable() ->
+
+                !isNetworkAvailable() -> {
                     NoConnectionActivity::class.java
+                }
 
-                !isOnboardingCompleted() ->
+                !isOnboardingCompleted() -> {
                     OnboardingActivity::class.java
+                }
 
-                else ->
-                    AuthChoiceActivity::class.java
+                else -> {
+                    try {
+                        if (authRepository.restoreSession()) {
+                            MainActivity::class.java
+                        } else {
+                            AuthChoiceActivity::class.java
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        android.util.Log.e(
+                            "DriveNextAuth",
+                            "Не удалось восстановить сессию",
+                            e
+                        )
+                        AuthChoiceActivity::class.java
+                    }
+                }
             }
 
-            startActivity(
-                Intent(this@SplashActivity, destination)
+            val intent = Intent(
+                this@SplashActivity,
+                destination
             )
 
-            finish()
+            intent.flags =
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+            startActivity(intent)
         }
     }
 
@@ -54,15 +85,15 @@ class SplashActivity : AppCompatActivity() {
     }
 
     private fun isNetworkAvailable(): Boolean {
-        val connectivityManager = getSystemService(
+        val manager = getSystemService(
             Context.CONNECTIVITY_SERVICE
         ) as ConnectivityManager
 
-        val network =
-            connectivityManager.activeNetwork ?: return false
+        val network = manager.activeNetwork
+            ?: return false
 
         val capabilities =
-            connectivityManager.getNetworkCapabilities(network)
+            manager.getNetworkCapabilities(network)
                 ?: return false
 
         return capabilities.hasCapability(
