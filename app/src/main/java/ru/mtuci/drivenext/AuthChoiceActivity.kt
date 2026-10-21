@@ -56,12 +56,6 @@ class AuthChoiceActivity : AppCompatActivity() {
                     "Соединение с Supabase установлено"
                 )
 
-                Toast.makeText(
-                    this@AuthChoiceActivity,
-                    "Supabase подключён успешно",
-                    Toast.LENGTH_LONG
-                ).show()
-
             } catch (e: Exception) {
 
                 Log.e(
@@ -69,12 +63,6 @@ class AuthChoiceActivity : AppCompatActivity() {
                     "Ошибка подключения к Supabase",
                     e
                 )
-
-                Toast.makeText(
-                    this@AuthChoiceActivity,
-                    "Ошибка Supabase: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
             }
         }
     }
