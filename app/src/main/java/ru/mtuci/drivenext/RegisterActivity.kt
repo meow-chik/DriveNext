@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import ru.mtuci.drivenext.presentation.registration.RegistrationViewModel
 import ru.mtuci.drivenext.presentation.registration.RegistrationStepOneFragment
 import ru.mtuci.drivenext.presentation.registration.RegistrationStepTwoFragment
+import ru.mtuci.drivenext.presentation.registration.RegistrationStepThreeFragment
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -37,7 +38,9 @@ class RegisterActivity : AppCompatActivity() {
     fun showStep(step: Int) {
 
         val fragment = when (step) {
+            1 -> RegistrationStepOneFragment()
             2 -> RegistrationStepTwoFragment()
+            3 -> RegistrationStepThreeFragment()
             else -> RegistrationStepOneFragment()
         }
 

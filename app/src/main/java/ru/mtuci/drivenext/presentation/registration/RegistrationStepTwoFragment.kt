@@ -28,8 +28,7 @@ class RegistrationStepTwoFragment :
     private val viewModel: RegistrationViewModel by activityViewModels()
 
     private val dateFormatter =
-        DateTimeFormatter.ofPattern("MM/dd/uuuu")
-
+        DateTimeFormatter.ofPattern("dd.MM.uuuu")
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?
@@ -124,12 +123,10 @@ class RegistrationStepTwoFragment :
 
                 if (viewModel.validateStepTwo()) {
 
-                    // Третий шаг добавим следующим этапом.
-                    Toast.makeText(
-                        requireContext(),
-                        "Шаг 2 успешно пройден",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    viewModel.nextStep()
+
+                    (requireActivity() as RegisterActivity)
+                        .showStep(3)
 
                 } else {
 
@@ -189,24 +186,26 @@ class RegistrationStepTwoFragment :
             }
         }
 
-        val datePicker = builder.build()
+        val picker = builder.build()
 
-        datePicker.addOnPositiveButtonClickListener { millis ->
+        picker.addOnPositiveButtonClickListener { millis ->
 
-            // MaterialDatePicker возвращает дату в UTC
-            val date = LocalDate.ofEpochDay(
+            val selectedDate = LocalDate.ofEpochDay(
                 Math.floorDiv(millis, 86_400_000L)
             )
 
-            val formattedDate = date.format(dateFormatter)
+            val formattedDate = selectedDate.format(
+                DateTimeFormatter.ofPattern("dd.MM.uuuu")
+            )
 
             birthDateInput.setText(formattedDate)
+
             viewModel.updateBirthDate(formattedDate)
 
             birthDateLayout.error = null
         }
 
-        datePicker.show(
+        picker.show(
             parentFragmentManager,
             "birth_date_picker"
         )

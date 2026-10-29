@@ -1,9 +1,13 @@
 package ru.mtuci.drivenext.presentation.registration
 
+import android.net.Uri
 import android.util.Patterns
+
 import androidx.lifecycle.ViewModel
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
@@ -16,7 +20,6 @@ class RegistrationViewModel : ViewModel() {
 
     val uiState = _uiState.asStateFlow()
 
-    // Шаг 1
 
     fun updateEmail(value: String) {
         _uiState.value = _uiState.value.copy(
@@ -46,7 +49,30 @@ class RegistrationViewModel : ViewModel() {
         )
     }
 
-    // Шаг 2
+    fun validateStepOne(): Boolean {
+        val state = _uiState.value
+
+        val error = when {
+            !Patterns.EMAIL_ADDRESS.matcher(
+                state.email.trim()
+            ).matches() ->
+                "Введите корректный адрес электронной почты."
+
+            state.password.length < 6 ->
+                "Пароль должен содержать минимум 6 символов."
+
+            state.password != state.repeatPassword ->
+                "Пароли не совпадают."
+
+            !state.acceptedTerms ->
+                "Необходимо согласиться с условиями обслуживания."
+
+            else -> null
+        }
+
+        _uiState.value = state.copy(error = error)
+        return error == null
+    }
 
     fun updateLastName(value: String) {
         _uiState.value = _uiState.value.copy(
@@ -83,47 +109,19 @@ class RegistrationViewModel : ViewModel() {
         )
     }
 
-    // Проверка первого шага
-
-    fun validateStepOne(): Boolean {
-        val state = _uiState.value
-
-        val error = when {
-            !Patterns.EMAIL_ADDRESS.matcher(
-                state.email.trim()
-            ).matches() ->
-                "Введите корректный адрес электронной почты."
-
-            state.password.isBlank() ->
-                "Введите пароль."
-
-            state.password != state.repeatPassword ->
-                "Пароли не совпадают."
-
-            !state.acceptedTerms ->
-                "Необходимо согласиться с условиями обслуживания " +
-                        "и политикой конфиденциальности."
-
-            else -> null
-        }
-
-        _uiState.value = state.copy(error = error)
-
-        return error == null
-    }
-
-    // Проверка второго шага
-
     fun validateStepTwo(): Boolean {
         val state = _uiState.value
 
         val formatter = DateTimeFormatter
-            .ofPattern("MM/dd/uuuu")
+            .ofPattern("dd.MM.uuuu")
             .withResolverStyle(ResolverStyle.STRICT)
 
         val parsedDate = try {
-            LocalDate.parse(state.birthDate, formatter)
-        } catch (e: Exception) {
+            LocalDate.parse(
+                state.birthDate.trim(),
+                formatter
+            )
+        } catch (_: Exception) {
             null
         }
 
@@ -134,9 +132,11 @@ class RegistrationViewModel : ViewModel() {
             state.firstName.isBlank() ->
                 "Введите имя."
 
-            parsedDate == null ||
-                    parsedDate.isAfter(LocalDate.now()) ->
+            parsedDate == null ->
                 "Введите корректную дату рождения."
+
+            parsedDate.isAfter(LocalDate.now()) ->
+                "Дата рождения не может быть в будущем."
 
             state.gender !in listOf("male", "female") ->
                 "Выберите пол."
@@ -145,23 +145,108 @@ class RegistrationViewModel : ViewModel() {
         }
 
         _uiState.value = state.copy(error = error)
+        return error == null
+    }
 
+    fun updateAvatar(uri: Uri?) {
+        _uiState.value = _uiState.value.copy(
+            avatarUri = uri,
+            error = null
+        )
+    }
+
+    fun updateDriverLicenseNumber(value: String) {
+        _uiState.value = _uiState.value.copy(
+            driverLicenseNumber = value,
+            error = null
+        )
+    }
+
+    fun updateDriverLicenseIssueDate(value: String) {
+        _uiState.value = _uiState.value.copy(
+            driverLicenseIssueDate = value,
+            error = null
+        )
+    }
+
+    fun updateDriverLicensePhoto(uri: Uri?) {
+        _uiState.value = _uiState.value.copy(
+            driverLicensePhotoUri = uri,
+            error = null
+        )
+    }
+
+    fun updatePassportPhoto(uri: Uri?) {
+        _uiState.value = _uiState.value.copy(
+            passportPhotoUri = uri,
+            error = null
+        )
+    }
+
+    fun validateStepThree(): Boolean {
+        val state = _uiState.value
+
+        val formatter = DateTimeFormatter
+            .ofPattern("dd.MM.uuuu")
+            .withResolverStyle(ResolverStyle.STRICT)
+
+        val issueDate = try {
+            LocalDate.parse(
+                state.driverLicenseIssueDate.trim(),
+                formatter
+            )
+        } catch (_: Exception) {
+            null
+        }
+
+        val error = when {
+            !state.driverLicenseNumber.matches(
+                Regex("\\d{10}")
+            ) ->
+                "Номер водительского удостоверения должен содержать 10 цифр."
+
+            issueDate == null ->
+                "Введите корректную дату выдачи."
+
+            issueDate.isAfter(LocalDate.now()) ->
+                "Дата выдачи не может быть в будущем."
+
+            state.driverLicensePhotoUri == null ->
+                "Загрузите фото водительского удостоверения."
+
+            state.passportPhotoUri == null ->
+                "Загрузите фото паспорта."
+
+            else -> null
+        }
+
+        _uiState.value = state.copy(error = error)
         return error == null
     }
 
     fun nextStep() {
-        _uiState.value = _uiState.value.copy(
-            currentStep = (_uiState.value.currentStep + 1)
+        val current = _uiState.value
+
+        _uiState.value = current.copy(
+            currentStep = (current.currentStep + 1)
                 .coerceAtMost(3),
             error = null
         )
     }
 
     fun previousStep() {
-        _uiState.value = _uiState.value.copy(
-            currentStep = (_uiState.value.currentStep - 1)
+        val current = _uiState.value
+
+        _uiState.value = current.copy(
+            currentStep = (current.currentStep - 1)
                 .coerceAtLeast(1),
             error = null
+        )
+    }
+
+    fun setLoading(loading: Boolean) {
+        _uiState.value = _uiState.value.copy(
+            isLoading = loading
         )
     }
 
