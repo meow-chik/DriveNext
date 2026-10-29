@@ -59,6 +59,18 @@ class LoginActivity : AppCompatActivity() {
             )
         }
 
+        findViewById<View>(R.id.forgotPasswordLink)
+            .setOnClickListener {
+                AlertDialog.Builder(this)
+                    .setTitle("Восстановление пароля")
+                    .setMessage(
+                        "Восстановление пароля через электронную почту " +
+                                "подключим на отдельном этапе."
+                    )
+                    .setPositiveButton("Понятно", null)
+                    .show()
+            }
+
         emailInput.doAfterTextChanged {
             updateLoginButton()
         }

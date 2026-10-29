@@ -1,3 +1,4 @@
+
 package ru.mtuci.drivenext
 
 import android.content.Context
@@ -7,6 +8,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+
 import androidx.appcompat.app.AppCompatActivity
 import androidx.viewpager2.widget.ViewPager2
 
@@ -20,18 +22,21 @@ class OnboardingActivity : AppCompatActivity() {
         listOf(
             OnboardingFragment.newInstance(
                 R.drawable.onboarding_1,
-                "Аренда автомобилей",
-                "Открой для себя удобный и доступный способ передвижения"
+                "Свобода\nв каждом маршруте",
+                "Арендуйте автомобиль для любых целей — " +
+                        "от городских поездок до путешествий по всей стране."
             ),
             OnboardingFragment.newInstance(
                 R.drawable.onboarding_2,
-                "Безопасно и удобно",
-                "Арендуй автомобиль и наслаждайся его удобством"
+                "Удобно.\nБезопасно. Прозрачно.",
+                "Простое бронирование, проверенные автомобили " +
+                        "и прозрачные условия без скрытых платежей."
             ),
             OnboardingFragment.newInstance(
                 R.drawable.onboarding_3,
-                "Лучшие предложения",
-                "Выбирай понравившееся среди сотен доступных автомобилей"
+                "Ваш автомобиль\nуже ждёт",
+                "Выбирайте подходящий автомобиль, " +
+                        "бронируйте и отправляйтесь навстречу новым впечатлениям."
             )
         )
     }
@@ -45,54 +50,97 @@ class OnboardingActivity : AppCompatActivity() {
         indicatorLayout = findViewById(R.id.indicatorLayout)
 
         viewPager.adapter = OnboardingAdapter(this, pages)
-        setupIndicators(pages.size, 0)
-        updateButtonForPage(0)
 
-        findViewById<TextView>(R.id.skipButton).setOnClickListener { finishOnboarding() }
+        findViewById<TextView>(R.id.skipButton)
+            .setOnClickListener {
+                finishOnboarding()
+            }
 
         nextButton.setOnClickListener {
             val current = viewPager.currentItem
-            if (current < pages.size - 1) viewPager.currentItem = current + 1
-            else finishOnboarding()
+
+            if (current < pages.lastIndex) {
+                viewPager.currentItem = current + 1
+            } else {
+                finishOnboarding()
+            }
         }
 
-        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                setupIndicators(pages.size, position)
-                updateButtonForPage(position)
-            }
-        })
-    }
-
-    private fun updateButtonForPage(position: Int) {
-        nextButton.text = if (position == pages.size - 1) "Поехали" else "Далее"
-    }
-
-    private fun setupIndicators(count: Int, selected: Int) {
-        indicatorLayout.removeAllViews()
-        for (i in 0 until count) {
-            val dot = ImageView(this).apply {
-                setImageResource(if (i == selected) R.drawable.dot_active else R.drawable.dot_inactive)
-                val size = (8 * resources.displayMetrics.density).toInt()
-                layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                    marginStart = (4 * resources.displayMetrics.density).toInt()
-                    marginEnd   = (4 * resources.displayMetrics.density).toInt()
+        viewPager.registerOnPageChangeCallback(
+            object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    updateIndicators(position)
+                    nextButton.text =
+                        if (position == pages.lastIndex) {
+                            "Начать"
+                        } else {
+                            "Далее"
+                        }
                 }
             }
-            indicatorLayout.addView(dot)
+        )
+
+        updateIndicators(viewPager.currentItem)
+        nextButton.text =
+            if (viewPager.currentItem == pages.lastIndex) {
+                "Начать"
+            } else {
+                "Далее"
+            }
+    }
+
+    private fun updateIndicators(selected: Int) {
+        indicatorLayout.removeAllViews()
+
+        for (index in pages.indices) {
+            val active = index == selected
+
+            val indicator = ImageView(this).apply {
+                setImageResource(
+                    if (active) {
+                        R.drawable.dot_drivenext_active
+                    } else {
+                        R.drawable.dot_drivenext_inactive
+                    }
+                )
+
+                val width = if (active) 24 else 8
+                val height = 8
+
+                layoutParams = LinearLayout.LayoutParams(
+                    dp(width),
+                    dp(height)
+                ).apply {
+                    marginStart = dp(4)
+                    marginEnd = dp(4)
+                }
+            }
+
+            indicatorLayout.addView(indicator)
         }
+    }
+
+    private fun dp(value: Int): Int {
+        return (value * resources.displayMetrics.density)
+            .toInt()
     }
 
     private fun finishOnboarding() {
-        getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-            .edit()
+        getSharedPreferences(
+            "app_prefs",
+            Context.MODE_PRIVATE
+        ).edit()
             .putBoolean("onboarding_done", true)
             .apply()
 
         val intent = Intent(
             this,
-            AuthChoiceActivity::class.java
+            SplashActivity::class.java
         )
+
+        intent.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
 
         startActivity(intent)
         finish()

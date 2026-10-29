@@ -1,7 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_primary">#3D1E4B</color>
+
+    <!-- Основная палитра DriveNext -->
+    <color name="purple_primary">#4B1F83</color>
+    <color name="purple_dark">#2A1246</color>
+    <color name="purple_accent">#6544FF</color>
+    <color name="purple_light">#EEEAFE</color>
+    <color name="purple_soft">#F7F5FF</color>
+
+    <!-- Текст -->
+    <color name="text_primary">#15113B</color>
+    <color name="text_secondary">#8583A6</color>
+    <color name="text_hint">#A4A2BC</color>
+
+    <!-- Поверхности -->
     <color name="white">#FFFFFF</color>
     <color name="black">#1A1A1A</color>
+    <color name="background_primary">#FFFFFF</color>
+    <color name="background_soft">#F8F7FD</color>
+    <color name="border_light">#E4E2F1</color>
     <color name="gray_light">#CCCCCC</color>
+
+    <!-- Состояния -->
+    <color name="success">#24A583</color>
+    <color name="error">#D94656</color>
+
 </resources>

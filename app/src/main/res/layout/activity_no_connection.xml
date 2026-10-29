@@ -2,65 +2,77 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
-    android:padding="24dp">
+    android:background="@color/background_primary">
 
-    <ImageView
-        android:id="@+id/iconNoNet"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
-        android:src="@drawable/ic_no_internet"
+    <LinearLayout
+        android:id="@+id/offlineContent"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:gravity="center"
+        android:orientation="vertical"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/retryButton"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintVertical_bias="0.35" />
+        app:layout_constraintVertical_bias="0.48">
 
-    <TextView
-        android:id="@+id/titleNoNet"
-        android:layout_width="239dp"
-        android:layout_height="82dp"
-        android:fontFamily="@font/montserrat_semibold"
-        android:gravity="center"
-        android:text="@string/no_internet_title"
-        android:textAlignment="center"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/iconNoNet" />
+        <ImageView
+            android:id="@+id/iconNoNet"
+            android:layout_width="240dp"
+            android:layout_height="190dp"
+            android:src="@drawable/ic_drivenext_no_internet"
+            android:contentDescription="@null" />
 
-    <TextView
-        android:id="@+id/subtitleNoNet"
-        android:layout_width="318dp"
-        android:layout_height="34dp"
-        android:layout_marginTop="14dp"
-        android:fontFamily="@font/montserrat"
-        android:gravity="center"
-        android:text="Проверьте подключение и повторите попытку"
-        android:textSize="14sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/titleNoNet" />
+        <TextView
+            android:id="@+id/titleNoNet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:gravity="center"
+            android:text="Нет подключения\nк интернету"
+            android:textColor="@color/text_primary"
+            android:textSize="23sp"
+            android:fontFamily="@font/montserrat_semibold" />
 
-    <Button
+        <TextView
+            android:id="@+id/subtitleNoNet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center"
+            android:text="Проверьте подключение к сети\nи попробуйте снова."
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            android:lineSpacingExtra="5dp"
+            android:fontFamily="@font/montserrat" />
+
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/retryButton"
-        android:layout_width="342dp"
-        android:layout_height="50dp"
+        android:layout_width="0dp"
+        android:layout_height="54dp"
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="32dp"
-        android:backgroundTint="#2A1246"
-        android:fontFamily="@font/montserrat"
-        android:text="Повторить попытку"
-        android:textColor="#FFFFFF"
+        android:text="Попробовать снова"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
         android:textSize="14sp"
-        app:cornerRadius="8dp"
+        android:fontFamily="@font/montserrat_semibold"
+        app:backgroundTint="@color/purple_primary"
+        app:cornerRadius="16dp"
+        app:icon="@drawable/ic_drivenext_retry"
+        app:iconTint="@color/white"
+        app:iconSize="19dp"
+        app:iconGravity="textStart"
+        app:iconPadding="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

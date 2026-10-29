@@ -5,8 +5,10 @@ import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
-import android.widget.Button
+import android.widget.Toast
+
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButton
 
 class NoConnectionActivity : AppCompatActivity() {
 
@@ -14,25 +16,46 @@ class NoConnectionActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_no_connection)
 
-        findViewById<Button>(R.id.retryButton).setOnClickListener {
+        val retryButton =
+            findViewById<MaterialButton>(R.id.retryButton)
+
+        retryButton.setOnClickListener {
             if (isNetworkAvailable()) {
-                val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                val onboardingDone = prefs.getBoolean("onboarding_done", false)
-                val next = if (!onboardingDone) OnboardingActivity::class.java
-                else AuthChoiceActivity::class.java
-                startActivity(Intent(this, next))
+                val intent = Intent(
+                    this,
+                    SplashActivity::class.java
+                )
+
+                intent.flags =
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+                startActivity(intent)
                 finish()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Интернет пока недоступен",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
 
     private fun isNetworkAvailable(): Boolean {
-        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(
+        val manager = getSystemService(
+            Context.CONNECTIVITY_SERVICE
+        ) as ConnectivityManager
+
+        val network = manager.activeNetwork ?: return false
+
+        val capabilities =
+            manager.getNetworkCapabilities(network)
+                ?: return false
+
+        return capabilities.hasCapability(
             NetworkCapabilities.NET_CAPABILITY_INTERNET
-        ) && caps.hasCapability(
+        ) && capabilities.hasCapability(
             NetworkCapabilities.NET_CAPABILITY_VALIDATED
         )
     }
