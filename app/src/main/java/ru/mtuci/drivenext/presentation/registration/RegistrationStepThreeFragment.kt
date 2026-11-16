@@ -3,6 +3,7 @@ package ru.mtuci.drivenext.presentation.registration
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.content.Intent
 
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.widget.doAfterTextChanged
@@ -28,6 +29,7 @@ import java.time.format.DateTimeFormatter
 import ru.mtuci.drivenext.R
 import ru.mtuci.drivenext.RegisterActivity
 import ru.mtuci.drivenext.data.repository.RegistrationRepository
+import ru.mtuci.drivenext.RegistrationSuccessActivity
 
 class RegistrationStepThreeFragment :
     Fragment(R.layout.fragment_registration_step_three) {
@@ -316,44 +318,32 @@ class RegistrationStepThreeFragment :
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
+
                 val confirmationRequired =
                     repository.createAccount(
                         viewModel.uiState.value
                     )
 
-                viewModel.setLoading(false)
+                    viewModel.setLoading(false)
 
-                if (confirmationRequired) {
-                    MaterialAlertDialogBuilder(
-                        requireContext()
+// Открываем экран успешного создания аккаунта
+                    val intent = Intent(
+                        requireContext(),
+                        RegistrationSuccessActivity::class.java
                     )
-                        .setTitle("Проверьте почту")
-                        .setMessage(
-                            "Если регистрация выполнена успешно, " +
-                                    "проверьте свою электронную почту " +
-                                    "и подтвердите аккаунт.\n\n" +
-                                    "После подтверждения войдите " +
-                                    "в DriveNext.\n\n" +
-                                    "Загрузка документов пока " +
-                                    "не реализована."
-                        )
-                        .setPositiveButton("Понятно", null)
-                        .show()
 
-                } else {
-                    MaterialAlertDialogBuilder(
-                        requireContext()
+                    intent.putExtra(
+                        RegistrationSuccessActivity.EXTRA_CONFIRMATION_REQUIRED,
+                        confirmationRequired
                     )
-                        .setTitle("Аккаунт создан")
-                        .setMessage(
-                            "Учётная запись создана.\n\n" +
-                                    "Для завершения регистрации " +
-                                    "потребуется загрузить документы. " +
-                                    "Это подключим на следующем этапе."
-                        )
-                        .setPositiveButton("Понятно", null)
-                        .show()
-                }
+
+    // Убираем экраны регистрации из истории навигации
+                    intent.flags =
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+                    startActivity(intent)
+                    requireActivity().finish()
 
             } catch (e: CancellationException) {
                 throw e

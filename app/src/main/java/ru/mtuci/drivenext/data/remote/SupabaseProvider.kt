@@ -1,3 +1,4 @@
+
 package ru.mtuci.drivenext.data.remote
 
 import ru.mtuci.drivenext.BuildConfig
@@ -25,13 +26,16 @@ object SupabaseProvider {
             supabaseKey = BuildConfig.SUPABASE_KEY
         ) {
 
-            // Авторизация пользователей
-            install(Auth)
+            // Авторизация и OAuth
+            install(Auth) {
+                scheme = "drivenext"
+                host = "auth"
+            }
 
-            // Работа с таблицами PostgreSQL
+            // Работа с PostgreSQL
             install(Postgrest)
 
-            // Загрузка и получение файлов
+            // Работа с Supabase Storage
             install(Storage)
         }
     }

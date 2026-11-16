@@ -29,7 +29,6 @@ class RegistrationRepository {
             formatter
         )
 
-        // Supabase ожидает YYYY-MM-DD
         val birthDateIso = birthDate.toString()
 
         supabase.auth.signUpWith(Email) {
@@ -45,8 +44,6 @@ class RegistrationRepository {
             }
         }
 
-        // true — пользователь не получил сессию,
-        // например, требуется подтверждение email.
         return supabase.auth.currentSessionOrNull() == null
     }
 }

@@ -58,7 +58,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Больше, чем просто\nаренда авто"
+            android:text="Больше, чем просто\n аренда авто"
             android:textSize="14sp"
             android:lineSpacingExtra="4dp"
             android:textColor="@color/text_secondary"
