@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_soft"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="32dp">
+
+        <!-- Заголовок -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Настройки"
+            android:textColor="@color/text_primary"
+            android:textSize="28sp"
+            android:fontFamily="@font/montserrat_semibold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Управление аккаунтом и приложением"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:fontFamily="@font/montserrat" />
+
+        <!-- Карточка профиля -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/profileCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            app:cardBackgroundColor="@color/purple_primary"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="3dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="20dp">
+
+                <ImageView
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:padding="12dp"
+                    android:background="@drawable/bg_settings_avatar"
+                    android:src="@drawable/ic_settings_user"
+                    android:contentDescription="Аватар"
+                    app:tint="@android:color/white" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="15dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/profileName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Мой профиль"
+                        android:textColor="@android:color/white"
+                        android:textSize="17sp"
+                        android:fontFamily="@font/montserrat_semibold" />
+
+                    <TextView
+                        android:id="@+id/profileEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Данные аккаунта"
+                        android:textColor="#E5DDF4"
+                        android:textSize="12sp"
+                        android:maxLines="2"
+                        android:fontFamily="@font/montserrat" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_settings_arrow"
+                    android:contentDescription="Открыть профиль"
+                    app:tint="@android:color/white" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Раздел аккаунта -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="12dp"
+            android:text="АККАУНТ И АРЕНДА"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp"
+            android:letterSpacing="0.08"
+            android:fontFamily="@font/montserrat_semibold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/background_primary"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border_light"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/bookingsRow"
+                    style="@style/DriveNextSettingsRow"
+                    android:text="Мои бронирования"
+                    android:drawableStart="@drawable/ic_settings_bookings"
+                    android:drawableEnd="@drawable/ic_settings_arrow" />
+
+                <View
+                    style="@style/DriveNextSettingsDivider" />
+
+                <TextView
+                    android:id="@+id/connectCarRow"
+                    style="@style/DriveNextSettingsRow"
+                    android:text="Подключить автомобиль"
+                    android:drawableStart="@drawable/ic_settings_car"
+                    android:drawableEnd="@drawable/ic_settings_arrow" />
+
+                <View
+                    style="@style/DriveNextSettingsDivider" />
+
+                <TextView
+                    android:id="@+id/notificationsRow"
+                    style="@style/DriveNextSettingsRow"
+                    android:text="Уведомления"
+                    android:drawableStart="@drawable/ic_settings_bell"
+                    android:drawableEnd="@drawable/ic_settings_arrow" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Раздел приложения -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="12dp"
+            android:text="ПРИЛОЖЕНИЕ"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp"
+            android:letterSpacing="0.08"
+            android:fontFamily="@font/montserrat_semibold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/background_primary"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border_light"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/themeRow"
+                    style="@style/DriveNextSettingsRow"
+                    android:text="Оформление"
+                    android:drawableStart="@drawable/ic_settings_theme"
+                    android:drawableEnd="@drawable/ic_settings_arrow" />
+
+                <View
+                    style="@style/DriveNextSettingsDivider" />
+
+                <TextView
+                    android:id="@+id/helpRow"
+                    style="@style/DriveNextSettingsRow"
+                    android:text="Помощь"
+                    android:drawableStart="@drawable/ic_settings_help"
+                    android:drawableEnd="@drawable/ic_settings_arrow" />
+
+                <View
+                    style="@style/DriveNextSettingsDivider" />
+
+                <TextView
+                    android:id="@+id/inviteRow"
+                    style="@style/DriveNextSettingsRow"
+                    android:text="Пригласить друга"
+                    android:drawableStart="@drawable/ic_settings_share"
+                    android:drawableEnd="@drawable/ic_settings_arrow" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center"
+            android:text="DriveNext"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:fontFamily="@font/montserrat" />
+
+    </LinearLayout>
+</ScrollView>
