@@ -1,6 +1,6 @@
-
 package ru.mtuci.drivenext.presentation.main
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +12,9 @@ import androidx.fragment.app.Fragment
 import io.github.jan.supabase.gotrue.auth
 
 import ru.mtuci.drivenext.R
+import ru.mtuci.drivenext.AddCarActivity
+import ru.mtuci.drivenext.MyCarsActivity
+import ru.mtuci.drivenext.MyBookingsActivity
 import ru.mtuci.drivenext.data.remote.SupabaseProvider
 
 class SettingsFragment : Fragment() {
@@ -34,11 +37,6 @@ class SettingsFragment : Fragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
 
-        loadProfile(view)
-    }
-
-    private fun loadProfile(view: View) {
-
         val emailText = view.findViewById<TextView>(
             R.id.profileEmail
         )
@@ -48,5 +46,30 @@ class SettingsFragment : Fragment() {
 
         emailText.text = session?.user?.email
             ?: "Email не указан"
+
+        // Мои бронирования
+        view.findViewById<View>(
+            R.id.bookingsRow
+        ).setOnClickListener {
+            startActivity(
+                Intent(
+                    requireContext(),
+                    MyBookingsActivity::class.java
+                )
+            )
+        }
+
+        // Подключить автомобиль
+        view.findViewById<View>(
+            R.id.connectCarRow
+        ).setOnClickListener {
+            startActivity(
+                Intent(
+                    requireContext(),
+                    MyCarsActivity::class.java
+                )
+            )
+        }
+
     }
 }

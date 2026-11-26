@@ -76,6 +76,30 @@
             android:name=".RegistrationSuccessActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".CarDetailsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".BookingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MyBookingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AddCarActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MyCarsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".EditCarActivity"
+            android:exported="false" />
+
         <meta-data
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />
