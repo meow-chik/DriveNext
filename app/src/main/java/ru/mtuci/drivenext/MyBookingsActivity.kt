@@ -46,7 +46,7 @@ class MyBookingsActivity : AppCompatActivity() {
     private var userId = ""
     private var showIncoming = false
     private var isBusy = false
-    private var loadVersion = 0
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,7 +112,7 @@ class MyBookingsActivity : AppCompatActivity() {
     private fun loadBookings() {
         if (isBusy) return
 
-        val version = ++loadVersion
+        isBusy = true
 
         progress.visibility = View.VISIBLE
         errorContainer.visibility = View.GONE
@@ -121,13 +121,7 @@ class MyBookingsActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                val bookings = bookingRepository.getBookings()
-                val cars = carRepository.getVisibleCars()
-
-                if (version != loadVersion) return@launch
-
-                allBookings = bookings
-                carsById = cars.associateBy { it.id }
+                refreshBookings()
 
                 progress.visibility = View.GONE
                 displayBookings()
@@ -146,8 +140,17 @@ class MyBookingsActivity : AppCompatActivity() {
                 recycler.visibility = View.GONE
                 emptyText.visibility = View.GONE
                 errorContainer.visibility = View.VISIBLE
+            } finally {
+                isBusy = false
             }
         }
+    }
+
+    private suspend fun refreshBookings() {
+        val bookings = bookingRepository.getBookings()
+        val cars = carRepository.getVisibleCars()
+        allBookings = bookings
+        carsById = cars.associateBy { it.id }
     }
 
     private fun displayBookings() {
@@ -263,16 +266,6 @@ class MyBookingsActivity : AppCompatActivity() {
                     bookingId, newStatus
                 )
 
-                val bookings = bookingRepository.getBookings()
-                val cars = carRepository.getVisibleCars()
-
-                allBookings = bookings
-                carsById = cars.associateBy { it.id }
-
-                progress.visibility = View.GONE
-                errorContainer.visibility = View.GONE
-                displayBookings()
-
             } catch (e: CancellationException) {
                 throw e
 
@@ -292,12 +285,11 @@ class MyBookingsActivity : AppCompatActivity() {
                     .setPositiveButton("ОК", null)
                     .show()
 
-                progress.visibility = View.GONE
-
             } finally {
                 isBusy = false
-                loadBookings()
             }
+
+            loadBookings()
         }
     }
 

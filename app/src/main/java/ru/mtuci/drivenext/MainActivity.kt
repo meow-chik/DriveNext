@@ -23,6 +23,13 @@ class MainActivity : AppCompatActivity() {
             R.id.bottomNavigation
         )
 
+        if (savedInstanceState == null) {
+            openFragment(HomeFragment())
+        } else {
+            bottomNavigation.selectedItemId =
+                savedInstanceState.getInt("selected_tab", R.id.nav_home)
+        }
+
         bottomNavigation.setOnItemSelectedListener { item ->
 
             when (item.itemId) {
@@ -39,16 +46,6 @@ class MainActivity : AppCompatActivity() {
 
                 else -> false
             }
-        }
-
-        if (savedInstanceState == null) {
-            bottomNavigation.selectedItemId = R.id.nav_home
-        } else {
-            bottomNavigation.selectedItemId =
-                savedInstanceState.getInt(
-                    "selected_tab",
-                    R.id.nav_home
-                )
         }
     }
 

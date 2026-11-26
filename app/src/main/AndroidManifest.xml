@@ -89,16 +89,13 @@
             android:exported="false" />
 
         <activity
-            android:name=".AddCarActivity"
+            android:name=".CarFormActivity"
             android:exported="false" />
 
         <activity
             android:name=".MyCarsActivity"
             android:exported="false" />
 
-        <activity
-            android:name=".EditCarActivity"
-            android:exported="false" />
 
         <activity
             android:name=".SearchResultsActivity"

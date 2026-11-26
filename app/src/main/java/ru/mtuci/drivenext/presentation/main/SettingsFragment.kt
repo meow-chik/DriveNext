@@ -13,7 +13,6 @@ import androidx.fragment.app.Fragment
 import io.github.jan.supabase.gotrue.auth
 
 import ru.mtuci.drivenext.R
-import ru.mtuci.drivenext.AddCarActivity
 import ru.mtuci.drivenext.MyCarsActivity
 import ru.mtuci.drivenext.MyBookingsActivity
 import ru.mtuci.drivenext.data.remote.SupabaseProvider

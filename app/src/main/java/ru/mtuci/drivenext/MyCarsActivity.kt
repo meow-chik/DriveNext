@@ -63,11 +63,11 @@ class MyCarsActivity : AppCompatActivity() {
                 if (!isBusy) {
                     val intent = Intent(
                         this,
-                        EditCarActivity::class.java
+                        CarFormActivity::class.java
                     )
 
                     intent.putExtra(
-                        EditCarActivity.EXTRA_CAR_ID,
+                        CarFormActivity.EXTRA_CAR_ID,
                         car.id
                     )
 
@@ -104,7 +104,7 @@ class MyCarsActivity : AppCompatActivity() {
         ).setOnClickListener {
             if (!isBusy) {
                 startActivity(
-                    Intent(this, AddCarActivity::class.java)
+                    Intent(this, CarFormActivity::class.java)
                 )
             }
         }

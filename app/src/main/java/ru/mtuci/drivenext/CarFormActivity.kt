@@ -23,7 +23,7 @@ import ru.mtuci.drivenext.data.model.Car
 import ru.mtuci.drivenext.data.remote.SupabaseProvider
 import ru.mtuci.drivenext.data.repository.CarRepository
 
-class EditCarActivity : AppCompatActivity() {
+class CarFormActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_CAR_ID = "car_id"
@@ -52,6 +52,10 @@ class EditCarActivity : AppCompatActivity() {
     private lateinit var submitButton: MaterialButton
     private lateinit var progress: ProgressBar
 
+    private val isEditing get() = intent.hasExtra(EXTRA_CAR_ID)
+    private val submitLabel get() =
+        if (isEditing) "Сохранить изменения" else "Добавить автомобиль"
+
     private var currentCar: Car? = null
     private var isBusy = false
 
@@ -72,12 +76,13 @@ class EditCarActivity : AppCompatActivity() {
         submitButton = findViewById(R.id.addCarSubmit)
         progress = findViewById(R.id.addCarProgress)
 
-        findViewById<android.widget.TextView>(
-            R.id.addCarScreenTitle
-        ).text = "Редактировать автомобиль"
+        if (isEditing) {
+            findViewById<android.widget.TextView>(R.id.addCarScreenTitle)
+                .text = "Редактировать автомобиль"
+        }
 
-        submitButton.text = "Сохранить изменения"
-        submitButton.isEnabled = false
+        submitButton.text = submitLabel
+        submitButton.isEnabled = !isEditing
 
         transmission.setAdapter(
             ArrayAdapter(
@@ -102,10 +107,10 @@ class EditCarActivity : AppCompatActivity() {
             saveChanges()
         }
 
-        loadCar()
+        if (isEditing) loadCar(savedInstanceState?.getBoolean("car_loaded") == true)
     }
 
-    private fun loadCar() {
+    private fun loadCar(restoreDraft: Boolean) {
         val carId = intent.getStringExtra(EXTRA_CAR_ID)
 
         if (carId.isNullOrBlank()) {
@@ -124,25 +129,27 @@ class EditCarActivity : AppCompatActivity() {
                 val userId = SupabaseProvider.client.auth
                     .currentSessionOrNull()?.user?.id
 
-                if (car.ownerId != userId) {
+                if (userId == null || car.ownerId != userId) {
                     error("Вы не являетесь владельцем автомобиля")
                 }
 
                 currentCar = car
 
-                brand.setText(car.brand)
-                model.setText(car.model)
-                year.setText(car.year.toString())
-                seats.setText(car.seats.toString())
-                price.setText(car.pricePerDay.toString())
-                description.setText(car.description.orEmpty())
-
-                transmission.setText(
-                    car.transmission, false
-                )
-                fuel.setText(
-                    car.fuelType, false
-                )
+                if (!restoreDraft) {
+                    brand.setText(car.brand)
+                    model.setText(car.model)
+                    year.setText(car.year.toString())
+                    seats.setText(car.seats.toString())
+                    price.setText(car.pricePerDay.toString())
+                    description.setText(car.description.orEmpty())
+    
+                    transmission.setText(
+                        car.transmission, false
+                    )
+                    fuel.setText(
+                        car.fuelType, false
+                    )
+                }
 
                 submitButton.isEnabled = true
 
@@ -167,12 +174,13 @@ class EditCarActivity : AppCompatActivity() {
     private fun saveChanges() {
         if (isBusy) return
 
-        val car = currentCar ?: return
+        val car = currentCar
+        if (isEditing && car == null) return
 
         val brandValue = brand.text.toString().trim()
         val modelValue = model.text.toString().trim()
-        val yearValue = year.text.toString().toIntOrNull()
-        val seatsValue = seats.text.toString().toIntOrNull()
+        val yearValue = year.text.toString().trim().toIntOrNull()
+        val seatsValue = seats.text.toString().trim().toIntOrNull()
 
         val priceText = price.text.toString()
             .trim().replace(',', '.')
@@ -245,22 +253,36 @@ class EditCarActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                repository.updateCar(
-                    carId = car.id,
-                    brand = brandValue,
-                    model = modelValue,
-                    year = yearValue,
-                    pricePerDay = normalizedPrice,
-                    transmission = transmissionValue,
-                    fuelType = fuelValue,
-                    seats = seatsValue,
-                    description = descriptionValue
-                )
+                if (car == null) {
+                    repository.addCar(
+                        brand = brandValue,
+                        model = modelValue,
+                        year = yearValue,
+                        pricePerDay = normalizedPrice,
+                        transmission = transmissionValue,
+                        fuelType = fuelValue,
+                        seats = seatsValue,
+                        description = descriptionValue
+                    )
+                } else {
+                    repository.updateCar(
+                        carId = car.id,
+                        brand = brandValue,
+                        model = modelValue,
+                        year = yearValue,
+                        pricePerDay = normalizedPrice,
+                        transmission = transmissionValue,
+                        fuelType = fuelValue,
+                        seats = seatsValue,
+                        description = descriptionValue
+                    )
+                }
 
-                AlertDialog.Builder(this@EditCarActivity)
-                    .setTitle("Изменения сохранены")
+                AlertDialog.Builder(this@CarFormActivity)
+                    .setTitle(if (isEditing) "Изменения сохранены" else "Автомобиль добавлен")
                     .setMessage(
-                        "Информация об автомобиле обновлена."
+                        if (isEditing) "Информация об автомобиле обновлена."
+                        else "$brandValue $modelValue успешно размещён в каталоге DriveNext."
                     )
                     .setCancelable(false)
                     .setPositiveButton("Готово") { _, _ ->
@@ -280,11 +302,16 @@ class EditCarActivity : AppCompatActivity() {
 
             } finally {
                 isBusy = false
-                submitButton.text = "Сохранить изменения"
-                submitButton.isEnabled = currentCar != null
+                submitButton.text = submitLabel
+                submitButton.isEnabled = !isEditing || currentCar != null
                 progress.visibility = View.GONE
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("car_loaded", currentCar != null)
+        super.onSaveInstanceState(outState)
     }
 
     private fun showError(message: String) {

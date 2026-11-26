@@ -81,16 +81,7 @@ class CarRepository {
         seats: Int,
         description: String
     ) {
-        val data = buildJsonObject {
-            put("brand", brand.trim())
-            put("model", model.trim())
-            put("year", year)
-            put("price_per_day", pricePerDay)
-            put("transmission", transmission)
-            put("fuel_type", fuelType)
-            put("seats", seats)
-            put("description", description.trim())
-        }
+        val data = carData(brand, model, year, pricePerDay, transmission, fuelType, seats, description)
 
         supabase.postgrest["cars"].update(data) {
             filter {
@@ -130,4 +121,49 @@ class CarRepository {
     }
 
 
+    suspend fun addCar(
+        brand: String,
+        model: String,
+        year: Int,
+        pricePerDay: Double,
+        transmission: String,
+        fuelType: String,
+        seats: Int,
+        description: String
+    ) {
+        val userId = supabase.auth
+            .currentSessionOrNull()
+            ?.user?.id
+            ?: error("Пользователь не авторизован")
+
+        val carData = buildJsonObject {
+            put("owner_id", userId)
+            carData(brand, model, year, pricePerDay, transmission, fuelType, seats, description).forEach { (key, value) -> put(key, value) }
+            put("is_available", true)
+        }
+
+        supabase.postgrest["cars"].insert(carData)
+    }
+
+    private fun carData(
+        brand: String,
+        model: String,
+        year: Int,
+        pricePerDay: Double,
+        transmission: String,
+        fuelType: String,
+        seats: Int,
+        description: String
+    ): kotlinx.serialization.json.JsonObject {
+        return buildJsonObject {
+            put("brand", brand.trim())
+            put("model", model.trim())
+            put("year", year)
+            put("price_per_day", pricePerDay)
+            put("transmission", transmission)
+            put("fuel_type", fuelType)
+            put("seats", seats)
+            put("description", description.trim())
+        }
+    }
 }

@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
+import android.util.Log
 import android.content.Intent
 import ru.mtuci.drivenext.CarDetailsActivity
 import ru.mtuci.drivenext.SearchResultsActivity
@@ -20,8 +20,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
+import ru.mtuci.drivenext.BuildConfig
 import ru.mtuci.drivenext.R
 import ru.mtuci.drivenext.data.model.Car
 import ru.mtuci.drivenext.data.repository.CarRepository
@@ -31,6 +33,7 @@ class HomeFragment : Fragment() {
     private val repository = CarRepository()
 
     private var allCars: List<Car> = emptyList()
+    private var loadJob: Job? = null
 
     private lateinit var adapter: CarAdapter
     private lateinit var searchView: SearchView
@@ -126,20 +129,28 @@ class HomeFragment : Fragment() {
             loadCars()
         }
 
+    }
+
+    override fun onResume() {
+        super.onResume()
         loadCars()
     }
 
     private fun loadCars() {
+        if (loadJob?.isActive == true) return
 
         progress.visibility = View.VISIBLE
         recyclerView.visibility = View.GONE
         emptyText.visibility = View.GONE
         errorContainer.visibility = View.GONE
 
-        viewLifecycleOwner.lifecycleScope.launch {
+        loadJob = viewLifecycleOwner.lifecycleScope.launch {
 
             try {
                 allCars = repository.getAvailableCars()
+                if (BuildConfig.DEBUG) {
+                    Log.d("DriveNextCatalog", "Available cars received: ${allCars.size}")
+                }
 
                 progress.visibility = View.GONE
 
@@ -151,6 +162,10 @@ class HomeFragment : Fragment() {
                 throw e
 
             } catch (e: Exception) {
+                if (BuildConfig.DEBUG) {
+                    val cause = e.cause?.javaClass?.simpleName
+                    Log.w("DriveNextCatalog", "Catalog request failed: ${e.javaClass.simpleName}, cause: $cause")
+                }
 
                 progress.visibility = View.GONE
                 recyclerView.visibility = View.GONE
@@ -165,6 +180,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun filterCars(query: String) {
+        if (progress.visibility == View.VISIBLE || errorContainer.visibility == View.VISIBLE) return
 
         val normalizedQuery = query.trim()
 
@@ -215,6 +231,8 @@ class HomeFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        loadJob?.cancel()
+        loadJob = null
         recyclerView.adapter = null
         super.onDestroyView()
     }
