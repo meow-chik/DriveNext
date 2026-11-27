@@ -2,6 +2,8 @@ package ru.mtuci.drivenext.presentation.main
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.ImageView
+import com.bumptech.glide.Glide
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +22,8 @@ import ru.mtuci.drivenext.ProfileActivity
 import ru.mtuci.drivenext.data.repository.ProfileRepository
 
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.coroutines.CancellationException
 
 class SettingsFragment : Fragment() {
@@ -95,13 +99,33 @@ class SettingsFragment : Fragment() {
             ?.findViewById<TextView>(R.id.profileName)
             ?: return
 
+        val avatarView = view?.findViewById<ImageView>(R.id.settingsAvatar) ?: return
+
+        val metadata = SupabaseProvider.client.auth.currentSessionOrNull()?.user?.userMetadata
+        val fullName = listOf("first_name", "last_name")
+            .mapNotNull { key ->
+                (metadata?.get(key) as? JsonPrimitive)?.contentOrNull
+                    ?.trim()?.takeIf { it.isNotBlank() }
+            }
+            .joinToString(" ")
+        nameView.text = fullName.ifBlank { "Мой профиль" }
+
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val profile = ProfileRepository().getProfile()
 
-                nameView.text = profile.displayName
-                    ?.takeIf { it.isNotBlank() }
-                    ?: "Пользователь DriveNext"
+                Glide.with(avatarView)
+                    .load(profile.avatarUrl?.takeIf { it.isNotBlank() })
+                    .circleCrop()
+                    .placeholder(R.drawable.ic_profile_placeholder)
+                    .error(R.drawable.ic_profile_placeholder)
+                    .into(avatarView)
+
+                if (fullName.isBlank()) {
+                    nameView.text = profile.displayName
+                        ?.takeIf { it.isNotBlank() && it != "Пользователь DriveNext" }
+                        ?: "Мой профиль"
+                }
 
             } catch (e: CancellationException) {
                 throw e

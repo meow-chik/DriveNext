@@ -3,7 +3,13 @@ package ru.mtuci.drivenext.presentation.registration
 import android.net.Uri
 import android.util.Patterns
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import ru.mtuci.drivenext.data.repository.RegistrationPhotoUploads
+import android.widget.Toast
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,7 +18,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 
-class RegistrationViewModel : ViewModel() {
+class RegistrationViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(
         RegistrationUiState()
@@ -153,6 +159,7 @@ class RegistrationViewModel : ViewModel() {
             avatarUri = uri,
             error = null
         )
+        uploadPhoto("avatar", uri)
     }
 
     fun updateDriverLicenseNumber(value: String) {
@@ -174,6 +181,7 @@ class RegistrationViewModel : ViewModel() {
             driverLicensePhotoUri = uri,
             error = null
         )
+        uploadPhoto("driver-license", uri)
     }
 
     fun updatePassportPhoto(uri: Uri?) {
@@ -181,6 +189,28 @@ class RegistrationViewModel : ViewModel() {
             passportPhotoUri = uri,
             error = null
         )
+        uploadPhoto("passport", uri)
+    }
+
+    private fun uploadPhoto(kind: String, uri: Uri?) {
+        val email = _uiState.value.email
+        val revision = RegistrationPhotoUploads.begin(email, kind, uri)
+        if (uri == null) return
+        viewModelScope.launch {
+            try {
+                RegistrationPhotoUploads.upload(getApplication<Application>(), email, kind, uri, revision)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Toast.makeText(
+                    getApplication<Application>(),
+                    e.message?.takeIf { it.startsWith("Функция registration-photos") ||
+                            it.startsWith("Supabase отклонил") || it.startsWith("Сервер загрузки") }
+                        ?: "Не удалось загрузить фото. Выберите его повторно.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
     }
 
     fun validateStepThree(): Boolean {

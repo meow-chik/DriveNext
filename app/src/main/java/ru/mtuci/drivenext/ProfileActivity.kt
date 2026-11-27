@@ -3,6 +3,10 @@ package ru.mtuci.drivenext
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import android.util.Log
 import android.view.View
 import android.widget.ImageView
@@ -17,7 +21,6 @@ import androidx.lifecycle.lifecycleScope
 
 import com.bumptech.glide.Glide
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
 
 import io.github.jan.supabase.gotrue.auth
 
@@ -37,9 +40,7 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var avatarView: ImageView
     private lateinit var nameText: TextView
     private lateinit var emailText: TextView
-    private lateinit var nameInput: TextInputEditText
-    private lateinit var emailInput: TextInputEditText
-    private lateinit var saveButton: MaterialButton
+    private lateinit var emailInput: TextView
     private lateinit var avatarButton: MaterialButton
     private lateinit var logoutButton: MaterialButton
     private lateinit var progress: ProgressBar
@@ -61,9 +62,7 @@ class ProfileActivity : AppCompatActivity() {
         avatarView = findViewById(R.id.profileAvatar)
         nameText = findViewById(R.id.profileNameText)
         emailText = findViewById(R.id.profileEmailText)
-        nameInput = findViewById(R.id.profileNameInput)
         emailInput = findViewById(R.id.profileEmailInput)
-        saveButton = findViewById(R.id.profileSaveButton)
         avatarButton = findViewById(R.id.profileAvatarButton)
         logoutButton = findViewById(R.id.profileLogoutButton)
         progress = findViewById(R.id.profileProgress)
@@ -75,10 +74,6 @@ class ProfileActivity : AppCompatActivity() {
             if (!isBusy) {
                 avatarPicker.launch("image/*")
             }
-        }
-
-        saveButton.setOnClickListener {
-            saveName()
         }
 
         logoutButton.setOnClickListener {
@@ -94,7 +89,6 @@ class ProfileActivity : AppCompatActivity() {
         progress.visibility =
             if (loading) View.VISIBLE else View.GONE
 
-        saveButton.isEnabled = !loading
         avatarButton.isEnabled = !loading
         logoutButton.isEnabled = !loading
     }
@@ -124,68 +118,83 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun showProfile(profile: Profile) {
-        val name = profile.displayName
-            ?.takeIf { it.isNotBlank() }
-            ?: "Пользователь DriveNext"
+        showPersonalData(profile)
 
         val email = SupabaseProvider.client.auth
             .currentSessionOrNull()
             ?.user?.email
             ?: "Email не указан"
 
-        nameText.text = name
         emailText.text = email
-        emailInput.setText(email)
-        nameInput.setText(profile.displayName.orEmpty())
+        emailInput.text = "Электронная почта: $email"
 
         Glide.with(this)
             .load(profile.avatarUrl)
             .circleCrop()
-            .placeholder(R.drawable.ic_settings_profile)
-            .error(R.drawable.ic_settings_profile)
+            .placeholder(R.drawable.ic_profile_placeholder)
+            .error(R.drawable.ic_profile_placeholder)
             .into(avatarView)
     }
 
-    private fun saveName() {
-        if (isBusy) return
+    private fun showPersonalData(profile: Profile) {
+        val metadata = SupabaseProvider.client.auth.currentSessionOrNull()?.user?.userMetadata
+        fun value(key: String): String? =
+            (metadata?.get(key) as? JsonPrimitive)?.contentOrNull
+                ?.trim()?.takeIf { it.isNotBlank() }
 
-        val name = nameInput.text
-            .toString()
-            .trim()
+        val today = LocalDate.now()
+        fun date(key: String): LocalDate? =
+            value(key)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                ?.takeUnless { it.isAfter(today) }
 
-        if (name.length !in 2..80) {
-            nameInput.error =
-                "Имя должно содержать от 2 до 80 символов"
-            nameInput.requestFocus()
-            return
+        val format = DateTimeFormatter.ofPattern("dd.MM.uuuu")
+        val firstName = value("first_name")
+        val lastName = value("last_name")
+        val middleName = value("middle_name")
+        val fullName = listOfNotNull(lastName, firstName, middleName).joinToString(" ")
+        val birth = date("birth_date")
+        val issue = date("driver_license_issue_date")
+        val expiry = issue?.plusYears(10)?.let {
+            if (it.year in 2022..2025) it.plusYears(3) else it
         }
 
-        setLoading(true)
+        nameText.text = fullName.ifBlank {
+            profile.displayName?.takeIf { it.isNotBlank() } ?: "Профиль"
+        }
+        findViewById<TextView>(R.id.profilePersonalData).text = listOf(
+            "Имя: ${firstName ?: "Не указано"}",
+            "Фамилия: ${lastName ?: "Не указана"}",
+            "Отчество: ${middleName ?: "Не указано"}",
+            "Дата рождения: ${birth?.format(format) ?: "Не указана"}",
+            "Дата выдачи прав: ${issue?.format(format) ?: "Не сохранена"}",
+            "Права · расчётный срок: ${expiry?.format(format) ?: "Нет даты выдачи"}",
+            passportSchedule(birth, today, format)
+        ).joinToString("\n")
+    }
 
-        lifecycleScope.launch {
-            try {
-                val profile = repository.updateName(name)
-
-                showProfile(profile)
-
-                Toast.makeText(
-                    this@ProfileActivity,
-                    "Профиль обновлён",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-            } catch (e: CancellationException) {
-                throw e
-
-            } catch (e: Exception) {
-                Log.e("DriveNextProfile", "Ошибка сохранения", e)
-                showError(
-                    e.message ?: "Не удалось сохранить имя"
-                )
-
-            } finally {
-                setLoading(false)
-            }
+    private fun passportSchedule(
+        birth: LocalDate?,
+        today: LocalDate,
+        format: DateTimeFormatter
+    ): String {
+        if (birth == null) return "Паспорт · нет даты рождения"
+        val firstIssue = birth.plusYears(14)
+        val at20 = birth.plusYears(20)
+        val at45 = birth.plusYears(45)
+        return when {
+            today.isBefore(firstIssue) ->
+                "Паспорт · первичная выдача с ${firstIssue.format(format)}"
+            today.isBefore(at20) ->
+                "Паспорт · замена в 20 лет: ${at20.format(format)}. " +
+                        "Предельная дата для прежнего паспорта: ${at20.plusDays(90).format(format)}."
+            today.isBefore(at45) ->
+                "Паспорт · замена в 45 лет: ${at45.format(format)}. " +
+                        "Предельные даты для прежних паспортов: " +
+                        "${at20.plusDays(90).format(format)} (после 20 лет), " +
+                        "${at45.plusDays(90).format(format)} (после 45 лет)."
+            else ->
+                "Паспорт · выданный с 45 лет действует бессрочно. " +
+                        "Для прежнего паспорта предельная дата: ${at45.plusDays(90).format(format)}."
         }
     }
 

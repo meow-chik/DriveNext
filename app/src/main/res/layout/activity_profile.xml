@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Мой профиль"
-            android:textColor="@color/text_primary"
+            android:textColor="#24183D"
             android:textSize="20sp"
             android:fontFamily="@font/montserrat_semibold"/>
     </LinearLayout>
@@ -74,8 +74,7 @@
                         android:layout_width="100dp"
                         android:layout_height="100dp"
                         android:background="@drawable/bg_details_image"
-                        android:padding="10dp"
-                        android:src="@drawable/ic_settings_profile"
+                        android:src="@drawable/ic_profile_placeholder"
                         android:scaleType="centerCrop"
                         android:contentDescription="Аватар пользователя"/>
 
@@ -87,7 +86,7 @@
                         android:text="Пользователь DriveNext"
                         android:textSize="19sp"
                         android:gravity="center"
-                        android:textColor="@color/text_primary"
+                        android:textColor="#24183D"
                         android:fontFamily="@font/montserrat_semibold"/>
 
                     <TextView
@@ -97,7 +96,7 @@
                         android:layout_marginTop="6dp"
                         android:textSize="13sp"
                         android:gravity="center"
-                        android:textColor="@color/text_secondary"/>
+                        android:textColor="#4B405B"/>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/profileAvatarButton"
@@ -120,56 +119,32 @@
                 android:layout_marginBottom="14dp"
                 android:text="Личные данные"
                 android:textSize="19sp"
-                android:textColor="@color/text_primary"
+                android:textColor="#24183D"
                 android:fontFamily="@font/montserrat_semibold"/>
 
-            <com.google.android.material.textfield.TextInputLayout
+            <TextView
+                android:id="@+id/profilePersonalData"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Отображаемое имя"
-                app:boxBackgroundMode="outline">
+                android:textColor="#24183D"
+                android:textSize="16sp"/>
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/profileNameInput"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPersonName|textCapWords"
-                    android:maxLength="80"/>
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
+            <TextView
+                android:id="@+id/profileEmailInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:hint="Электронная почта"
-                app:boxBackgroundMode="outline">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/profileEmailInput"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:enabled="false"
-                    android:inputType="textEmailAddress"/>
-            </com.google.android.material.textfield.TextInputLayout>
+                android:padding="12dp"
+                android:textColor="#24183D"
+                android:textSize="16sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="Электронная почта привязана к аккаунту и здесь не изменяется."
-                android:textColor="@color/text_secondary"
+                android:textColor="#4B405B"
                 android:textSize="12sp"/>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/profileSaveButton"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="24dp"
-                android:text="Сохранить изменения"
-                android:textAllCaps="false"
-                android:textColor="@android:color/white"
-                app:backgroundTint="@color/purple_primary"
-                app:cornerRadius="16dp"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/profileLogoutButton"

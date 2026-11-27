@@ -27,6 +27,7 @@ import ru.mtuci.drivenext.BuildConfig
 import ru.mtuci.drivenext.R
 import ru.mtuci.drivenext.data.model.Car
 import ru.mtuci.drivenext.data.repository.CarRepository
+import ru.mtuci.drivenext.data.repository.RegistrationPhotoUploads
 
 class HomeFragment : Fragment() {
 
@@ -134,6 +135,15 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         loadCars()
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                RegistrationPhotoUploads.claim()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("DriveNextDocuments", "Registration photo claim failed")
+            }
+        }
     }
 
     private fun loadCars() {

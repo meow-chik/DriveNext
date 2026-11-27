@@ -67,7 +67,8 @@ class CarRepository {
                 filter {
                     eq("id", carId)
                 }
-            }
+                select()
+            }.decodeSingle<Car>()
     }
 
     suspend fun updateCar(

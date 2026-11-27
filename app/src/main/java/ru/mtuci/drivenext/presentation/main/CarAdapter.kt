@@ -68,9 +68,8 @@ class CarAdapter(
         }
 
         Glide.with(holder.image)
-            .load(car.imageUrl)
-            .placeholder(R.drawable.ic_drivenext_car)
-            .error(R.drawable.ic_drivenext_car)
+            .load(car.imageUrl?.takeIf { it.isNotBlank() })
+            .centerCrop()
             .into(holder.image)
 
     }
