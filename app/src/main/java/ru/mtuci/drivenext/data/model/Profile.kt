@@ -1,8 +1,10 @@
 package ru.mtuci.drivenext.data.model
 
+import android.annotation.SuppressLint
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class Profile(
     val id: String,
